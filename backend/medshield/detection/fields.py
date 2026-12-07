@@ -54,12 +54,14 @@ CLINICAL_FIELDS = {"diagnosis", "dx", "complaint", "complaints", "medication", "
 
 
 def compact_key(label: str) -> str:
+    """Normalise a dotted/indexed form or schema key into a compact match key."""
     label = re.sub(r"\[\d+\]", "", label)
     tail = re.split(r"[./]", label)[-1]
     return re.sub(r"[^a-z0-9ऀ-ൿ]", "", tail.lower())
 
 
 def field_type(label: str | None) -> E | None:
+    """Resolve a structured field or column label to its expected PII entity type."""
     if not label:
         return None
     key = compact_key(label)
@@ -73,4 +75,5 @@ def field_type(label: str | None) -> E | None:
 
 
 def is_clinical_field(label: str | None) -> bool:
+    """Return True for non-identifying clinical metadata columns such as diagnosis."""
     return bool(label) and compact_key(label) in CLINICAL_FIELDS
