@@ -625,6 +625,7 @@ function App() {
         </div>
         <div className="footer-links">
           {links.map(([n, id]) => <a key={id} href={'#' + id}>{n}</a>)}
+          <a href="#top">Back to top</a>
           <a href={appUrl}>Sign In</a>
           <a href={appUrl}>Get Started</a>
           <a href="https://github.com/Yug-dev0" target="_blank" rel="noreferrer">GitHub</a>
