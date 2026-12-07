@@ -156,6 +156,11 @@ export default function Playground() {
         </Card>
 
         <div className="space-y-6">
+          <div className="sr-only" aria-live="polite">
+            {busy ? "Analysing record across 11 deterministic layers."
+              : res ? `Analysis complete: ${res.findings.length} finding(s) detected, outcome ${res.verification.outcome}.`
+              : error ? `Analysis error: ${error}` : ""}
+          </div>
           {error && <Alert>{error}</Alert>}
           <Card padded={false}>
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-4 pt-1">
