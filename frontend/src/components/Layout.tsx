@@ -176,6 +176,7 @@ export function Layout() {
 
 function TopBar({ onMenu, hideNavigation, children }: { onMenu: () => void; hideNavigation: boolean; children: React.ReactNode }) {
   const { can } = useAuth();
+  const nav = useNavigate();
   const loc = useLocation();
   const section = loc.pathname.split("/")[1] ?? "";
   const analysis = loc.pathname === "/playground";
@@ -184,6 +185,7 @@ function TopBar({ onMenu, hideNavigation, children }: { onMenu: () => void; hide
   const [documents, setDocuments] = useState<DocRow[] | null>(null);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchError, setSearchError] = useState(false);
+  const [activeIdx, setActiveIdx] = useState(0);
   const searchRef = useRef<HTMLDivElement>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
 
@@ -260,15 +262,40 @@ function TopBar({ onMenu, hideNavigation, children }: { onMenu: () => void; hide
               placeholder="Search documents..."
               aria-label="Search documents"
               onFocus={openSearch}
-              onChange={(e) => { setQuery(e.target.value); setSearchOpen(true); }}
-              onKeyDown={(e) => { if (e.key === "Escape") setSearchOpen(false); }}
+              onChange={(e) => { setQuery(e.target.value); setSearchOpen(true); setActiveIdx(0); }}
+              onKeyDown={(e) => {
+                if (e.key === "Escape") { setSearchOpen(false); return; }
+                if (!searchOpen || !results.length) return;
+                if (e.key === "ArrowDown") {
+                  e.preventDefault();
+                  setActiveIdx((i) => (i + 1) % results.length);
+                } else if (e.key === "ArrowUp") {
+                  e.preventDefault();
+                  setActiveIdx((i) => (i - 1 + results.length) % results.length);
+                } else if (e.key === "Enter" && results[activeIdx]) {
+                  e.preventDefault();
+                  setSearchOpen(false);
+                  nav(`/playground?document=${encodeURIComponent(results[activeIdx].id)}`);
+                }
+              }}
             />
             <kbd className="hidden rounded border border-line bg-raised2/80 px-1.5 py-0.5 font-mono text-[10px] text-subtle sm:inline-block">⌘K</kbd>
             {searchOpen && query.trim() && (
-              <div className="search-results">
+              <div className="search-results" role="listbox" aria-label="Matching documents">
                 {searchError ? <p>Documents could not be loaded.</p>
                   : !documents ? <p>Loading documents…</p>
-                  : results.length ? results.map((d) => <Link key={d.id} to={`/playground?document=${encodeURIComponent(d.id)}`}>{d.name}</Link>)
+                  : results.length ? results.map((d, idx) => (
+                    <Link
+                      key={d.id}
+                      role="option"
+                      aria-selected={idx === activeIdx}
+                      className={idx === activeIdx ? "bg-raised2 text-fg" : undefined}
+                      onMouseEnter={() => setActiveIdx(idx)}
+                      to={`/playground?document=${encodeURIComponent(d.id)}`}
+                    >
+                      {d.name}
+                    </Link>
+                  ))
                   : <p>No matching documents.</p>}
               </div>
             )}
