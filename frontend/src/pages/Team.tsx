@@ -22,6 +22,7 @@ export default function Team() {
   const [members, setMembers] = useState<Member[] | null>(null);
   const [open, setOpen] = useState(false);
   const [err, setErr] = useState("");
+  const [roleFilter, setRoleFilter] = useState("");
   const [provision, setProvision] = useState<Member | null>(null);
   const load = useCallback(() => api.get<Member[]>("/api/users").then(setMembers).catch((e) => setErr(e.message)), []);
   useEffect(() => {
@@ -38,6 +39,8 @@ export default function Team() {
     }
   };
 
+  const filteredMembers = members ? (roleFilter ? members.filter((m) => m.role === roleFilter) : members) : null;
+
   return (
     <>
       <PageHeader
@@ -48,13 +51,28 @@ export default function Team() {
       />
       {err && <div className="mb-4"><Alert>{err}</Alert></div>}
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_350px]">
-        <Card padded={false} kicker="Members" title={`${members?.length ?? "…"} people in this workspace`}>
-          {!members ? <Spinner /> : members.length === 0 ? <Empty icon={<Users className="h-5 w-5" />} title="No members" /> : (
+        <Card
+          padded={false}
+          kicker="Members"
+          title={`${members?.length ?? "…"} people in this workspace`}
+          action={members && members.length > 0 ? (
+            <select
+              aria-label="Filter team by role"
+              className="rounded-lg border border-line bg-raised px-2.5 py-1.5 text-xs font-medium text-fg2 outline-none focus:border-brand-500"
+              value={roleFilter}
+              onChange={(e) => setRoleFilter(e.target.value)}
+            >
+              <option value="">All roles</option>
+              {ROLES.map((r) => <option key={r.key} value={r.key}>{ROLE_LABEL[r.key]}</option>)}
+            </select>
+          ) : undefined}
+        >
+          {!filteredMembers ? <Spinner /> : filteredMembers.length === 0 ? <Empty icon={<Users className="h-5 w-5" />} title={roleFilter ? "No members with this role" : "No members"} /> : (
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
                 <thead className="border-b border-line bg-raised2/25"><tr><Th>Member</Th><Th>Role</Th><Th>Access</Th><Th className="text-right">Added</Th></tr></thead>
                 <tbody className="divide-y divide-line">
-                  {members.map((m) => (
+                  {filteredMembers.map((m) => (
                     <tr key={m.id} className={clsx("transition hover:bg-raised2/30", !m.active && "opacity-55")}>
                       <td className="px-5 py-3.5">
                         <div className="flex items-center gap-3">
