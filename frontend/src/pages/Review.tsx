@@ -232,9 +232,17 @@ export function ReviewWorkspace() {
           <div className="space-y-4">
             <Card title={`Decisions · ${decided} of ${pending.length}`} subtitle="Pending items stay protected until decided"
               action={pending.length > 0 && (
-                <div className="flex gap-1">
+                <div className="flex gap-1.5">
+                  {decided > 0 && (
+                    <Button size="sm" variant="ghost" onClick={() => setDecisions({})}>Clear</Button>
+                  )}
                   <Button size="sm" onClick={() => setDecisions(Object.fromEntries(pending.map((f) => [f.id, "confirm"])))}>Confirm all</Button>
                 </div>)} padded={false}>
+              {pending.length > 0 && (
+                <div className="h-1 w-full bg-raised2" role="progressbar" aria-valuenow={decided} aria-valuemin={0} aria-valuemax={pending.length} aria-label="Review decision progress">
+                  <div className="h-full bg-brand-500 transition-all duration-300" style={{ width: `${Math.round((decided / pending.length) * 100)}%` }} />
+                </div>
+              )}
               <ul className="max-h-[46vh] divide-y divide-line overflow-auto">
                 {pending.map((f) => (
                   <li key={f.id} onClick={() => setActive(f.id)}
