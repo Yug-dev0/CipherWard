@@ -5,6 +5,7 @@ import { Highlighter, Legend, type Mark } from "../components/Highlighter";
 import { Alert, Badge, Button, Card, EntityChip, OutcomeBadge, PageHeader, ScoreBar, Tabs } from "../components/ui";
 import { api } from "../lib/api";
 import { categoryOf, prettyType } from "../lib/entities";
+import { SAMPLES } from "../lib/samples";
 import type { Finding, Policy, Verification } from "../lib/types";
 
 interface Result {
@@ -17,16 +18,7 @@ interface Result {
   stats: { detect_ms: number; protect_verify_ms: number; auto: number; review: number; suggest: number };
 }
 
-const SAMPLE_SNIPPETS = [
-  {
-    label: "Discharge note",
-    text: "Patient Name: Ram Kumar Sharma (SHARMA, RAM K.)\nUHID: CCH/2024/04812  ABHA: 91-4829-1034-9912\nMobile: +91 98765 43210  S/o Harish Chandra Sharma\nAddress: 14 Gomti Nagar, Lucknow 226010\nDiagnosis: Type 2 Diabetes Mellitus, Parkinsonism. Prescribed Metformin 500mg BD by Dr. Vikram Mehta.",
-  },
-  {
-    label: "Hindi + Hinglish",
-    text: "रोगी का नाम: राम शर्मा जी   उम्र: 54 वर्ष\nमोबाइल: 98765 4321O   आधार: 4829 1034 9912\nपता: सेक्टर 4, नोएडा 201301\nComplaint: Bukhar aur khansi since 3 days. Tab Paracetamol 650mg SOS.",
-  },
-];
+// Use shared clinical sample presets from ../lib/samples.
 
 export default function Playground() {
   const [text, setText] = useState("");
@@ -77,9 +69,9 @@ export default function Playground() {
         description="Nothing you paste is stored. Detection, protection and independent verification run end to end on every click."
         actions={
           <div className="flex flex-wrap items-center gap-2">
-            {SAMPLE_SNIPPETS.map((sample) => (
+            {SAMPLES.map((sample) => (
               <button
-                key={sample.label}
+                key={sample.key}
                 type="button"
                 disabled={busy}
                 onClick={() => { setText(sample.text); setRes(null); setError(""); setActive(null); }}
