@@ -1,5 +1,5 @@
 import clsx from "clsx";
-import { AlertCircle, Check, ChevronLeft, ChevronRight, ClipboardCheck, FileSearch, FileText, Loader2, LockKeyhole, ScanLine, ShieldCheck, UploadCloud, Minus, Plus, Maximize2, Minimize2, Download, Layers, Files, UserRound, CalendarDays, Phone, MapPin, IdCard, Scan, Clock3, X } from "../components/icons";
+import { AlertCircle, Check, ChevronLeft, ChevronRight, ClipboardCheck, Copy, FileSearch, FileText, Loader2, LockKeyhole, ScanLine, ShieldCheck, UploadCloud, Minus, Plus, Maximize2, Minimize2, Download, Layers, Files, UserRound, CalendarDays, Phone, MapPin, IdCard, Scan, Clock3, X } from "../components/icons";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { Highlighter, type Mark } from "../components/Highlighter";
@@ -41,6 +41,7 @@ export default function LiveAnalysis() {
   const [zoom, setZoom] = useState(100);
   const [active, setActive] = useState<string | null>(null);
   const [fullscreen, setFullscreen] = useState(false);
+  const [copiedText, setCopiedText] = useState(false);
   const [viewerNotice, setViewerNotice] = useState("");
   const viewerRef = useRef<HTMLElement>(null);
   useEffect(() => {
@@ -184,13 +185,31 @@ export default function LiveAnalysis() {
         </section>
         <section className="analysis-panel progress-panel"><div className="panel-title-row"><h2>Processing Progress</h2>{busy && !refreshingError && <Loader2 size={17} className="animate-spin" />}</div>
           {busy && !refreshingError && <div className="analysis-progress" role="progressbar" aria-label="Processing; exact progress unavailable"><span /></div>}
-          <div className="progress-message"><span>{STATE_META[d.state]?.label ?? d.state}</span><p>{refreshingError ? "Connection interrupted. Retry to check the existing job." : busy ? "Processing on the server. Exact progress is not reported." : d.state === "QUARANTINED" || d.state === "VERIFICATION_INCOMPLETE" ? d.state_reason || "Processing could not be completed. Open the record for recovery actions." : d.state_reason || "Current document state is available."}</p></div>
+          <div className="progress-message" aria-live="polite"><span>{STATE_META[d.state]?.label ?? d.state}</span><p>{refreshingError ? "Connection interrupted. Retry to check the existing job." : busy ? "Processing on the server. Exact progress is not reported." : d.state === "QUARANTINED" || d.state === "VERIFICATION_INCOMPLETE" ? d.state_reason || "Processing could not be completed. Open the record for recovery actions." : d.state_reason || "Current document state is available."}</p></div>
         </section>
         <section className="analysis-panel metrics-panel"><h2>Processing Metrics</h2><dl className="metric-rows"><div><dt><Layers size={19} /> Sensitive Entities</dt><dd>{d.summary.by_type ? Object.keys(d.summary.by_type).length : "—"}</dd></div><div><dt><FileSearch size={19} /> Total PII Instances</dt><dd>{analyzed ? d.findings : "—"}</dd></div><div><dt><ClipboardCheck size={19} /> Needs Review</dt><dd>{analyzed ? d.pending_review : "—"}</dd></div><div><dt><Files size={19} /> Pages</dt><dd>{d.summary.meta?.pages ?? "—"}</dd></div><div><dt><ShieldCheck size={19} /> Verification</dt><dd className="metric-status">{d.verification ? <OutcomeBadge outcome={d.verification.outcome} /> : "Not available"}</dd></div></dl></section>
       </div>
       <section ref={viewerRef} className="analysis-panel analysis-viewer" aria-label="Document viewer">
         <div className="viewer-heading"><div className="viewer-file"><span className="viewer-file-icon"><FileText size={20} /></span><div className="min-w-0"><strong title={d.name}>{d.name}</strong><small>{paged ? `Page ${page} of ${pageCount}` : "Text preview"}</small></div></div>
-          <div className="viewer-tools"><div className="viewer-zoom"><button aria-label="Zoom out" disabled={zoom <= 70} onClick={() => setZoom((z) => Math.max(70, z - 10))}><Minus size={17} /></button><span>{zoom}%</span><button aria-label="Zoom in" disabled={zoom >= 160} onClick={() => setZoom((z) => Math.min(160, z + 10))}><Plus size={17} /></button></div>{document.fullscreenEnabled && <button className="viewer-tool" type="button" aria-label={fullscreen ? "Exit fullscreen" : "View fullscreen"} onClick={toggleFullscreen}>{fullscreen ? <Minimize2 size={18} /> : <Maximize2 size={18} />}</button>}{d.can.export && d.state === "APPROVED_FOR_EXPORT" && <Link className="viewer-tool" aria-label="Open download options" title="Open download options" to={`/documents/${d.id}`}><Download size={18} /></Link>}</div>
+          <div className="viewer-tools"><div className="viewer-zoom"><button aria-label="Zoom out" disabled={zoom <= 70} onClick={() => setZoom((z) => Math.max(70, z - 10))}><Minus size={17} /></button><span>{zoom}%</span><button aria-label="Zoom in" disabled={zoom >= 160} onClick={() => setZoom((z) => Math.min(160, z + 10))}><Plus size={17} /></button></div>{!paged && view === "protected" && preview?.text && (
+            <button
+              className="viewer-tool"
+              type="button"
+              aria-label={copiedText ? "Copied protected text" : "Copy protected text"}
+              title={copiedText ? "Copied" : "Copy protected text"}
+              onClick={async () => {
+                try {
+                  await navigator.clipboard.writeText(preview.text ?? "");
+                  setCopiedText(true);
+                  window.setTimeout(() => setCopiedText(false), 1800);
+                } catch {
+                  /* clipboard unavailable */
+                }
+              }}
+            >
+              {copiedText ? <Check size={17} className="text-emerald-500" /> : <Copy size={17} />}
+            </button>
+          )}{document.fullscreenEnabled && <button className="viewer-tool" type="button" aria-label={fullscreen ? "Exit fullscreen" : "View fullscreen"} onClick={toggleFullscreen}>{fullscreen ? <Minimize2 size={18} /> : <Maximize2 size={18} />}</button>}{d.can.export && d.state === "APPROVED_FOR_EXPORT" && <Link className="viewer-tool" aria-label="Open download options" title="Open download options" to={`/documents/${d.id}`}><Download size={18} /></Link>}</div>
         </div>
         <div className="viewer-switch"><button type="button" className={clsx("viewer-tab", view === "protected" && "selected")} onClick={() => { setView("protected"); setPage(1); setPageError(""); }}>Protected</button>{d.can.view_content && (d.can.view_original || d.can.review) && <button type="button" className={clsx("viewer-tab", view === "original" && "selected")} onClick={openOriginal}>Original</button>}<span>{view === "original" ? "Sensitive original" : "Protected preview"}</span></div>
         {viewerNotice && <div className="viewer-notice"><Alert>{viewerNotice}</Alert></div>}
