@@ -231,7 +231,7 @@ export function Modal({ open, onClose, title, children, footer, width = "max-w-l
     const target = panel.current?.querySelector<HTMLElement>("[autofocus], input") ?? focusable()[0];
     target?.focus();
     const h = (e: KeyboardEvent) => {
-      if (e.key === "Escape") close.current();
+      if (e.key === "Escape") { e.preventDefault(); close.current(); }
       if (e.key !== "Tab") return;
       const elements = focusable();
       const first = elements[0], last = elements[elements.length - 1];
@@ -242,12 +242,12 @@ export function Modal({ open, onClose, title, children, footer, width = "max-w-l
     return () => {
       window.removeEventListener("keydown", h);
       document.body.style.overflow = overflow;
-      previous?.focus();
+      if (previous?.isConnected) previous.focus();
     };
   }, [open]);
   if (!open) return null;
   return createPortal(
-    <div data-lenis-prevent className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-slate-950/65 p-4 backdrop-blur-sm" onMouseDown={onClose}>
+    <div data-lenis-prevent className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-slate-950/65 p-4 backdrop-blur-sm" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
       <div ref={panel} role="dialog" aria-modal="true" aria-labelledby={titleId} className={clsx("my-auto max-h-[calc(100dvh-2rem)] w-full overflow-y-auto rounded-2xl border border-line-strong bg-raised shadow-pop", width)} onMouseDown={(e) => e.stopPropagation()}>
         <div className="flex items-center justify-between border-b border-line px-5 py-4">
           <h2 id={titleId} className="text-[15px] font-semibold text-fg">{title}</h2>
@@ -287,7 +287,7 @@ export function Alert({ tone = "rose", children }: { tone?: "rose" | "amber" | "
 
 export function Spinner({ label }: { label?: string }) {
   return (
-    <div role="status" className="flex items-center justify-center gap-2.5 py-16 text-sm text-muted">
+    <div role="status" aria-busy="true" className="flex items-center justify-center gap-2.5 py-16 text-sm text-muted">
       <Loader2 aria-hidden="true" className="h-4 w-4 animate-spin text-brand-500" /> {label ?? "Loading"}
     </div>
   );
