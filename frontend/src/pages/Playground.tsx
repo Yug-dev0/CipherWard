@@ -90,11 +90,18 @@ export default function Playground() {
           <textarea
             value={text}
             onChange={(e) => { setText(e.target.value); setRes(null); setError(""); setActive(null); }}
+            onKeyDown={(e) => {
+              if ((e.metaKey || e.ctrlKey) && e.key === "Enter" && text.trim() && !busy) {
+                e.preventDefault();
+                void run();
+              }
+            }}
             disabled={busy}
             aria-label="Record text"
+            title="Press Ctrl+Enter or Cmd+Enter to analyse"
             spellCheck={false}
             className="block h-[380px] w-full resize-none border-0 bg-transparent px-5 py-4 font-mono text-[13px] leading-6 text-fg outline-none placeholder:text-subtle"
-            placeholder="Paste a discharge summary, OPD slip, lab report…"
+            placeholder="Paste a discharge summary, OPD slip, lab report… (Ctrl/⌘+Enter to run)"
           />
           <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line bg-raised2/25 px-5 py-3.5">
             <div className="flex flex-wrap items-center gap-2.5">
