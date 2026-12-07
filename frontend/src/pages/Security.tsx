@@ -1,5 +1,5 @@
 import clsx from "clsx";
-import { Bell, Check, Database, Fingerprint, Link2, Search, ShieldAlert, ShieldCheck, Users } from "../components/icons";
+import { Bell, Check, Copy, Database, Fingerprint, Link2, Search, ShieldAlert, ShieldCheck, Users } from "../components/icons";
 import { useCallback, useEffect, useState } from "react";
 import { Alert, Badge, Button, Card, Empty, Field, Mono, PageHeader, Spinner, Tabs, inputCls } from "../components/ui";
 import { api } from "../lib/api";
@@ -100,6 +100,7 @@ function Audit() {
   const [attempt, setAttempt] = useState(0);
   const [check, setCheck] = useState<{ valid: boolean; events: number; broken_at?: number; reason?: string; head?: string } | null>(null);
   const [busy, setBusy] = useState(false);
+  const [copiedHead, setCopiedHead] = useState(false);
   const [filter, setFilter] = useState("");
   useEffect(() => {
     let active = true;
@@ -126,9 +127,30 @@ function Audit() {
             <div className="text-sm font-semibold text-fg">Hash-chained, append-only audit log</div>
             <div className="mt-0.5 text-xs leading-relaxed text-muted">Each event stores SHA-256(previous hash ‖ event). Editing, deleting or reordering any event breaks every later link.</div>
           </div>
-          {check && (check.valid
-            ? <Badge tone="emerald"><ShieldCheck className="h-3.5 w-3.5" /> Chain intact · {check.events} events</Badge>
-            : <Badge tone="rose">Broken at event #{check.broken_at}: {check.reason}</Badge>)}
+          <div className="flex flex-wrap items-center gap-2" aria-live="polite">
+            {check && (check.valid
+              ? <Badge tone="emerald"><ShieldCheck className="h-3.5 w-3.5" /> Chain intact · {check.events} events</Badge>
+              : <Badge tone="rose">Broken at event #{check.broken_at}: {check.reason}</Badge>)}
+            {check?.head && (
+              <button
+                type="button"
+                onClick={async () => {
+                  try {
+                    await navigator.clipboard.writeText(check.head ?? "");
+                    setCopiedHead(true);
+                    window.setTimeout(() => setCopiedHead(false), 1800);
+                  } catch {
+                    /* clipboard unavailable */
+                  }
+                }}
+                aria-label="Copy audit chain head hash"
+                className="inline-flex items-center gap-1 rounded-lg border border-line bg-surface px-2.5 py-1 font-mono text-[11px] text-fg2 hover:bg-raised2 hover:text-fg"
+              >
+                {copiedHead ? <Check className="h-3 w-3 text-emerald-500" /> : <Copy className="h-3 w-3" />}
+                {copiedHead ? "Copied" : short(check.head, 12)}
+              </button>
+            )}
+          </div>
           <Button variant="primary" loading={busy} onClick={verify}>Verify chain now</Button>
         </div>
       </Card>
