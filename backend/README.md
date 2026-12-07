@@ -1,12 +1,12 @@
 # medshield (backend)
 
-FastAPI service and detection engine for MedSecure. See the [project README](../README.md) and [docs](../docs/).
+FastAPI service and detection engine for CipherWard (MedSecure). See the [project README](../README.md) and [docs](../docs/).
 
 ```bash
 uv pip install -e ".[dev,ner,postgres]" && python -m spacy download en_core_web_sm
-pytest                       # 98 tests (+4 PostgreSQL RLS tests when MEDSHIELD_TEST_PG_ADMIN_URL is set)
-uvicorn medshield.api.app:app --reload --env-file .env.local  # when .env.local exists
-python -m benchmark.run      # regenerate benchmark/results
+pytest -rs                                   # full offline test suite (PostgreSQL RLS tests run when MEDSHIELD_TEST_PG_ADMIN_URL is set)
+MEDSHIELD_SEED_DEMO=1 uvicorn medshield.api.app:app --reload  # start API + demo seed on :8000
+python -m benchmark.run                      # regenerate benchmark/results
 ```
 # OCR verification setup
 
