@@ -112,6 +112,7 @@ export default function Documents() {
                   type="search"
                   value={searchQuery}
                   onChange={(e) => { setSearchQuery(e.target.value); setPaging((p) => ({ ...p, page: 0 })); }}
+                  onKeyDown={(e) => { if (e.key === "Escape" && searchQuery) { e.preventDefault(); setSearchQuery(""); } }}
                   placeholder="Filter loaded records…"
                   aria-label="Filter loaded records"
                   className="h-8 w-full rounded-lg border border-line bg-surface pl-8 pr-2.5 text-xs text-fg outline-none placeholder:text-subtle focus:border-brand-400"
@@ -138,8 +139,16 @@ export default function Documents() {
           {!docs && error ? null : !docs ? <Spinner /> : !filter && docs.length > 0 ? (
             <Empty icon={<FileText className="h-5 w-5" />} title="Choose a view">Select Saved to see your saved records, or choose another filter.</Empty>
           ) : shown.length === 0 ? (
-            <Empty icon={<FileText className="h-5 w-5" />} title={docs.length === 0 ? "No records yet" : "Nothing in this view"}>
-              {docs.length === 0 ? "Upload your first record using the upload panel. It is encrypted on arrival and scanned in seconds." : "Try another filter."}
+            <Empty
+              icon={<FileText className="h-5 w-5" />}
+              title={docs.length === 0 ? "No records yet" : searchQuery.trim() ? "No matching records" : "Nothing in this view"}
+              action={searchQuery.trim() ? <Button size="sm" onClick={() => setSearchQuery("")}>Clear filter</Button> : undefined}
+            >
+              {docs.length === 0
+                ? "Upload your first record using the upload panel. It is encrypted on arrival and scanned in seconds."
+                : searchQuery.trim()
+                  ? `No records in this view matched "${searchQuery.trim()}".`
+                  : "Try another filter."}
             </Empty>
           ) : (
             <>
