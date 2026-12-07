@@ -219,9 +219,16 @@ function Original({ d, onRetry }: { d: DocDetail; onRetry: () => void }) {
 }
 
 function CsvTable({ text }: { text: string }) {
-  const rows = text.trim().split(/\r?\n/).map(parseCsvLine);
+  const trimmed = text.trim();
+  const rows = trimmed ? trimmed.split(/\r?\n/).map(parseCsvLine) : [];
+  const dataRows = Math.max(0, rows.length - 1);
+  const cols = rows[0]?.length ?? 0;
   return (
     <div className="max-h-[560px] overflow-auto">
+      <div className="flex items-center justify-between border-b border-line bg-raised2/20 px-4 py-2 font-mono text-[11px] text-muted">
+        <span>{dataRows} {dataRows === 1 ? "row" : "rows"}</span>
+        <span>{cols} {cols === 1 ? "column" : "columns"}</span>
+      </div>
       <table className="w-full text-sm">
         <thead className="sticky top-0 border-b border-line bg-surface text-left font-mono text-[10.5px] font-semibold uppercase tracking-[0.12em] text-subtle">
           <tr>{rows[0]?.map((h, i) => <th key={i} className="whitespace-nowrap px-4 py-2.5">{h}</th>)}</tr>
