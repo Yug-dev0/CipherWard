@@ -1,5 +1,5 @@
 import clsx from "clsx";
-import { FileText } from "../components/icons";
+import { FileText, Search } from "../components/icons";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { Alert, Button, Card, Empty, PageHeader, Spinner, StateBadge } from "../components/ui";
@@ -33,6 +33,7 @@ export default function Documents() {
   const [error, setError] = useState("");
   const [params, setParams] = useSearchParams();
   const [paging, setPaging] = useState<{ view: string | null; page: number }>({ view: null, page: 0 });
+  const [searchQuery, setSearchQuery] = useState("");
 
   const inFlight = useRef(false);
   const bulkRunning = useRef(false);
@@ -57,7 +58,13 @@ export default function Documents() {
   const view = params.get("view");
   const filter = view && Object.hasOwn(FILTERS, view) ? view : null;
   const counts = useMemo(() => Object.fromEntries(Object.entries(FILTERS).map(([key, matches]) => [key, (docs ?? []).filter(matches).length])), [docs]);
-  const shown = useMemo(() => filter ? (docs ?? []).filter(FILTERS[filter]) : [], [docs, filter]);
+  const shown = useMemo(() => {
+    if (!filter) return [];
+    const base = (docs ?? []).filter(FILTERS[filter]);
+    const needle = searchQuery.trim().toLowerCase();
+    if (!needle) return base;
+    return base.filter((d) => d.name.toLowerCase().includes(needle) || (d.purpose ?? "").toLowerCase().includes(needle));
+  }, [docs, filter, searchQuery]);
   const page = paginate(shown, paging.view === filter ? paging.page : 0, PAGE_SIZE);
   const changePage = (next: number) => setPaging({ view: filter, page: next });
   const pendingItems = items.filter((item) => item.status !== "done");
@@ -98,6 +105,19 @@ export default function Documents() {
             ))}
             {can("approve") && docs && <div hidden={filter !== "approval"} className="ml-auto py-0.5"><BulkApproval documents={docs} onDone={() => void load()} onWorkingChange={setBulkRunning} /></div>}
             {can("review") && docs && <div hidden={filter !== "attention"} className="ml-auto py-0.5"><BulkReview compact available={counts.attention > 0} onDone={() => void load()} onWorkingChange={setBulkRunning} /></div>}
+            {docs && docs.length > 0 && (
+              <div className="relative ml-auto min-w-[180px] max-w-[230px] flex-1 sm:flex-initial">
+                <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-subtle" />
+                <input
+                  type="search"
+                  value={searchQuery}
+                  onChange={(e) => { setSearchQuery(e.target.value); setPaging((p) => ({ ...p, page: 0 })); }}
+                  placeholder="Filter loaded records…"
+                  aria-label="Filter loaded records"
+                  className="h-8 w-full rounded-lg border border-line bg-surface pl-8 pr-2.5 text-xs text-fg outline-none placeholder:text-subtle focus:border-brand-400"
+                />
+              </div>
+            )}
           </div>
           {pendingItems.length > 0 && (
             <div className="border-b border-line bg-brand-500/[0.04] px-5 py-3 text-sm text-fg2">
