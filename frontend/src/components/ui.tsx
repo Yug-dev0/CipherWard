@@ -200,12 +200,13 @@ export function Segmented<T extends string>({ options, value, onChange }: { opti
   );
 }
 
-export function Empty({ icon, title, children }: { icon?: ReactNode; title: string; children?: ReactNode }) {
+export function Empty({ icon, title, action, children }: { icon?: ReactNode; title: string; action?: ReactNode; children?: ReactNode }) {
   return (
     <div className="flex flex-col items-center justify-center px-6 py-14 text-center">
       {icon && <div className="mb-3.5 rounded-2xl border border-line bg-raised2/60 p-3.5 text-subtle">{icon}</div>}
       <div className="text-sm font-semibold text-fg">{title}</div>
       {children && <div className="mt-1.5 max-w-sm text-[13px] leading-relaxed text-muted">{children}</div>}
+      {action && <div className="mt-4">{action}</div>}
     </div>
   );
 }
