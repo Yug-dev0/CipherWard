@@ -30,10 +30,12 @@ class Sealed:
 
 
 def aad(tenant: str, object_id: str, area: str) -> bytes:
+    """Build authenticated associated data binding a sealed blob to tenant/object/area."""
     return f"medshield|{tenant}|{area}|{object_id}".encode()
 
 
 def seal(tenant: str, object_id: str, area: str, plaintext: bytes, kp: KeyProvider | None = None) -> Sealed:
+    """Encrypt ``plaintext`` with a fresh AES-256-GCM DEK and wrap the DEK via KEK."""
     kp = kp or provider()
     dek = AESGCM.generate_key(bit_length=256)
     nonce = os.urandom(12)
@@ -44,6 +46,7 @@ def seal(tenant: str, object_id: str, area: str, plaintext: bytes, kp: KeyProvid
 
 def open_sealed(tenant: str, object_id: str, area: str, blob: bytes, wrapped_dek: bytes, key_version: int,
                 kp: KeyProvider | None = None) -> bytes:
+    """Unwrap the object DEK and decrypt/authenticate ``blob`` against its expected AAD."""
     kp = kp or provider()
     dek = kp.unwrap(tenant, wrapped_dek, key_version)
     return AESGCM(dek).decrypt(blob[:12], blob[12:], aad(tenant, object_id, area))
