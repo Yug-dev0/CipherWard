@@ -106,6 +106,12 @@ export function Layout() {
   return (
     <UploadQueueProvider>
       <div className="relative flex min-h-screen">
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-brand-600 focus:px-3.5 focus:py-2 focus:text-xs focus:font-semibold focus:text-white focus:shadow-lg"
+        >
+          Skip to main content
+        </a>
         <Waves page={location.pathname.split("/")[1] || "overview"} />
         {!isSettings && mobile && (
           <button aria-label="Close navigation" onClick={() => setMobile(false)} className="fixed inset-0 z-30 bg-slate-950/60 backdrop-blur-xs lg:hidden" />
@@ -140,7 +146,7 @@ export function Layout() {
             </div>
           </aside>
         )}
-        <main className={clsx("app-main relative min-w-0 flex-1", !isSettings && "lg:ml-[260px]")}>
+        <main id="main-content" tabIndex={-1} className={clsx("app-main relative min-w-0 flex-1 outline-none", !isSettings && "lg:ml-[260px]")}>
           <TopBar onMenu={() => setMobile(true)} hideNavigation={isSettings}>
             <div className="profile-menu" ref={menuRef}>
               <button className="profile-button" type="button" aria-label="Account menu" aria-expanded={menu} onClick={() => setMenu((m) => !m)}>
