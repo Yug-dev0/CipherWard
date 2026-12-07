@@ -1,6 +1,9 @@
 # Compliance mapping
 
-MedSecure is designed to **support** an organisation's obligations. Compliance is a property of a deployment (people, processes, contracts), not of software. Clause references below should be checked against the official texts before they are relied on.
+CipherWard (MedSecure) is designed to **support** an organisation's obligations. Compliance is a property of a deployment (people, processes, contracts), not of software. Clause references below should be checked against the official texts before they are relied on.
+
+> **Sections:** [India (DPDP & ABDM)](#india) · [HIPAA Safe Harbor](#hipaa-safe-harbor-used-as-a-coverage-checklist) · [Security Verification Baselines](#security-verification-baselines)  
+> **Related:** [Security architecture](security.md) · [API controls](api.md)
 
 ## India
 
