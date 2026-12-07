@@ -1,6 +1,6 @@
 import clsx from "clsx";
 import {
-  ArrowLeft, Check, CheckCircle2, CircleAlert, ClipboardCheck, Download, FileDown, Flame, GitBranch, KeyRound, XCircle,
+  ArrowLeft, Check, CheckCircle2, CircleAlert, ClipboardCheck, Copy, Download, FileDown, Flame, GitBranch, KeyRound, XCircle,
 } from "../components/icons";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
@@ -421,7 +421,18 @@ function ApproveModal({ open, onClose, d, onDone }: { open: boolean; onClose: ()
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
+  const [copiedHash, setCopiedHash] = useState(false);
   const v = d.versions.find((x) => x.number === d.current_version);
+  const copyHash = async () => {
+    if (!v?.sha256) return;
+    try {
+      await navigator.clipboard.writeText(v.sha256);
+      setCopiedHash(true);
+      window.setTimeout(() => setCopiedHash(false), 1800);
+    } catch {
+      /* clipboard permission denied */
+    }
+  };
   return (
     <Modal open={open} onClose={onClose} title="Approve release" footer={<>
       <Button variant="ghost" onClick={onClose}>Cancel</Button>
@@ -431,7 +442,20 @@ function ApproveModal({ open, onClose, d, onDone }: { open: boolean; onClose: ()
       }}>Approve v{d.current_version}</Button>
     </>}>
       <p className="text-sm text-fg2">The approval binds to this exact version. If the stored bytes ever change, export is blocked.</p>
-      <div className="mt-3 rounded-lg bg-white/[0.02] px-3 py-2"><Mono>sha256 {v?.sha256}</Mono></div>
+      <div className="mt-3 flex items-center justify-between gap-2 rounded-lg bg-white/[0.02] px-3 py-2">
+        <Mono className="truncate">sha256 {v?.sha256}</Mono>
+        {v?.sha256 && (
+          <button
+            type="button"
+            onClick={copyHash}
+            aria-label="Copy SHA-256 digest"
+            className="inline-flex shrink-0 items-center gap-1 rounded-md border border-line bg-surface px-2 py-1 text-[11px] font-medium text-fg2 hover:bg-raised2 hover:text-fg"
+          >
+            {copiedHash ? <Check className="h-3 w-3 text-emerald-500" /> : <Copy className="h-3 w-3" />}
+            {copiedHash ? "Copied" : "Copy"}
+          </button>
+        )}
+      </div>
       <div className="mt-3"><Field label="Note (optional)"><input className={inputCls} value={note} onChange={(e) => setNote(e.target.value)} maxLength={500} /></Field></div>
       {err && <div className="mt-3"><Alert>{err}</Alert></div>}
     </Modal>
