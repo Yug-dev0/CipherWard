@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { processingStages } from "../src/lib/analysis.ts";
+import { ACTIVE_STATES, processingStages } from "../src/lib/analysis.ts";
 
 const document = (overrides = {}) => ({ state: "RECEIVED", summary: {}, current_version: 0, verification: null, ...overrides });
 const states = (doc) => processingStages(doc).map((stage) => stage.state);
@@ -23,4 +23,8 @@ test("reports failures without marking missing results complete", () => {
   assert.deepEqual(states(document({ state: "QUARANTINED" })), ["done", "pending", "pending", "pending", "pending"]);
   assert.deepEqual(states(document({ state: "VERIFICATION_INCOMPLETE", summary: { total: 0 } })), ["done", "done", "done", "pending", "pending"]);
   assert.deepEqual(states(document({ state: "QUARANTINED", summary: { total: 1 }, current_version: 1, verification: { outcome: "LEAK_DETECTED" } })), ["done", "done", "done", "done", "failed"]);
+});
+
+test("ACTIVE_STATES identifies in-flight pipeline states", () => {
+  assert.deepEqual([...ACTIVE_STATES], ["RECEIVED", "PROCESSING", "PROTECTING"]);
 });
