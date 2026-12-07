@@ -2,6 +2,15 @@
 
 Base path `/api`. Interactive OpenAPI docs are served at `/docs` when the API runs.
 
+> **Sections:** [Auth](#auth) · [Workspace](#workspace) · [Team](#team) · [Analysis](#analysis-stateless) · [Documents](#documents) · [Review](#review) · [Security](#security) · [System](#system)
+
+Quick liveness & policy check:
+
+```bash
+curl -s http://127.0.0.1:8000/api/health
+curl -s http://127.0.0.1:8000/api/policies
+```
+
 **Conventions**
 
 - Authentication is a session cookie (`ms_session`, HttpOnly, SameSite=Strict). Every `POST` must send the `x-csrf-token` header equal to the `ms_csrf` cookie.
