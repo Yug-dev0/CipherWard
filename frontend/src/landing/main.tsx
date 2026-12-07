@@ -529,7 +529,27 @@ function App() {
             </div>
             <p>Explore the workspace views built for clinicians, privacy reviewers, officers, and auditors.</p>
           </div>
-          <div className="tabs" role="tablist" aria-label="Product interface preview">
+          <div
+            className="tabs"
+            role="tablist"
+            aria-label="Product interface preview"
+            onKeyDown={(e) => {
+              const idx = dashNames.indexOf(tab);
+              if (e.key === 'ArrowRight') {
+                e.preventDefault();
+                setTab(dashNames[(idx + 1) % dashNames.length]);
+              } else if (e.key === 'ArrowLeft') {
+                e.preventDefault();
+                setTab(dashNames[(idx - 1 + dashNames.length) % dashNames.length]);
+              } else if (e.key === 'Home') {
+                e.preventDefault();
+                setTab(dashNames[0]);
+              } else if (e.key === 'End') {
+                e.preventDefault();
+                setTab(dashNames[dashNames.length - 1]);
+              }
+            }}
+          >
             {dashNames.map((n) => (
               <button role="tab" aria-selected={n === tab} className={n === tab ? 'active' : ''} onClick={() => setTab(n)} key={n}>{n}</button>
             ))}
