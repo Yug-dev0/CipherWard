@@ -214,8 +214,36 @@ function Drill() {
     <div className="grid gap-6 xl:grid-cols-[380px_minmax(0,1fr)]">
       <Card title="Simulate a stolen database and disk" subtitle="Searches the real storage for plaintext: every table, the raw database file and every stored blob">
         <Field label="Search for (e.g. a patient surname from a sample)">
-          <input className={inputCls} value={probe} onChange={(e) => setProbe(e.target.value)} />
+          <input
+            className={inputCls}
+            value={probe}
+            onChange={(e) => setProbe(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" && probe.length >= 3 && !busy) {
+                e.preventDefault();
+                void run();
+              }
+            }}
+          />
         </Field>
+        <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
+          {["Sharma", "Gupta", "Verma", "Singhania"].map((preset) => (
+            <button
+              key={preset}
+              type="button"
+              onClick={() => setProbe(preset)}
+              aria-pressed={probe === preset}
+              className={clsx(
+                "rounded-md border px-2 py-0.5 text-xs transition",
+                probe === preset
+                  ? "border-brand-500/40 bg-brand-500/15 font-medium text-brand-500 dark:text-brand-300"
+                  : "border-line bg-surface text-muted hover:bg-raised2 hover:text-fg",
+              )}
+            >
+              {preset}
+            </button>
+          ))}
+        </div>
         <Button variant="primary" className="mt-3 w-full" loading={busy} disabled={probe.length < 3} onClick={run}><Search className="h-4 w-4" /> Run breach drill</Button>
         {err && <div className="mt-3"><Alert>{err}</Alert></div>}
         <p className="mt-4 text-xs leading-relaxed text-muted">
