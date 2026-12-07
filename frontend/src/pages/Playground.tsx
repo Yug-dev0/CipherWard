@@ -123,7 +123,22 @@ export default function Playground() {
                 ))}
               </div>
             </div>
-            <Button variant="primary" onClick={run} disabled={!text.trim()} loading={busy}><Play className="h-4 w-4" /> Analyse</Button>
+            <div className="flex items-center gap-2">
+              <span className="font-mono text-[11px] text-subtle">
+                {text.length} chars · {text ? text.split(/\r?\n/).length : 0} lines
+              </span>
+              {text && (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  disabled={busy}
+                  onClick={() => { setText(""); setRes(null); setError(""); setActive(null); }}
+                >
+                  Clear
+                </Button>
+              )}
+              <Button variant="primary" onClick={run} disabled={!text.trim()} loading={busy}><Play className="h-4 w-4" /> Analyse</Button>
+            </div>
           </div>
           {current && <div className="border-t border-line bg-raised2/15 px-5 py-2.5 text-xs text-muted">{current.purpose}</div>}
         </Card>
