@@ -36,6 +36,7 @@ _INV = [0, 4, 3, 2, 1, 5, 6, 7, 8, 9]
 
 
 def verhoeff_valid(number: str) -> bool:
+    """Return True when ``number`` contains digits passing the Verhoeff checksum."""
     digits = digits_only(number)
     if not digits:
         return False
@@ -46,6 +47,7 @@ def verhoeff_valid(number: str) -> bool:
 
 
 def verhoeff_check_digit(number: str) -> str:
+    """Compute the trailing Verhoeff check digit for a digit stem."""
     digits = digits_only(number)
     c = 0
     for i, ch in enumerate(reversed(digits)):
@@ -54,16 +56,19 @@ def verhoeff_check_digit(number: str) -> str:
 
 
 def is_aadhaar(value: str) -> bool:
+    """Validate a 12-digit Aadhaar number (non-0/1 leading digit + Verhoeff)."""
     d = digits_only(value)
     return len(d) == 12 and d[0] not in "01" and verhoeff_valid(d)
 
 
 def is_vid(value: str) -> bool:
+    """Validate a 16-digit Aadhaar Virtual ID (Verhoeff checksum)."""
     d = digits_only(value)
     return len(d) == 16 and verhoeff_valid(d)
 
 
 def is_abha_number(value: str) -> bool:
+    """Validate a 14-digit ABHA health ID prefix."""
     d = digits_only(value)
     return len(d) == 14 and (d.startswith("14") or d.startswith("91") or d.startswith("21"))
 
@@ -84,6 +89,7 @@ PAN_HOLDER_TYPES = {
 
 
 def pan_holder_type(pan: str) -> str | None:
+    """Map the 4th character of a 10-character PAN to its holder category."""
     pan = pan.strip().upper()
     if len(pan) != 10:
         return None
