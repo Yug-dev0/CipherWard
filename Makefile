@@ -1,4 +1,4 @@
-.PHONY: setup dev api web test bench samples build docker ocr-setup
+.PHONY: setup dev api web test test-fe bench samples build docker ocr-setup help
 
 setup:            ## create the Python venv and install everything
 	uv venv -p 3.12 .venv && . .venv/bin/activate && uv pip install -e "backend[dev,ner,postgres,benchmark]" \
@@ -33,3 +33,9 @@ build:            ## production console build
 
 docker:           ## full stack with PostgreSQL row-level security
 	docker compose up --build
+
+test-fe:          ## frontend typecheck and Node unit tests
+	cd frontend && npm run typecheck && node --test tests/*.test.mjs
+
+help:             ## list available Make targets
+	@awk 'BEGIN {FS = ":.*?## "} /^[a-zA-Z_-]+:.*?## / {printf "  \033[36m%-14s\033[0m %s\n", $$1, $$2}' $(MAKEFILE_LIST)
