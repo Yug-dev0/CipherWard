@@ -297,7 +297,7 @@ function Demo() {
         <div className="sample result">
           <div className="sample-head">
             <span>Protected output</span>
-            <small>{step === 4 ? 'PASSED REQUIRED CHECKS' : 'SCANNING…'}</small>
+            <small>{step === 4 ? `${preset.fields.length} PROTECTED · PASSED CHECKS` : 'SCANNING…'}</small>
           </div>
           {preset.fields.map((f) => (
             <div className="sample-row" key={f.label}>
