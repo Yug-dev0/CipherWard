@@ -1,6 +1,8 @@
 # 5-minute demo
 
-Setup: `docker compose up --build` (or `make build && make api`), open `http://localhost:8000`. Use two browser windows: privacy officer (`privacy@citycare.demo`) and reviewer (`reviewer@citycare.demo`). Password `MedShield@2026`.
+Setup: `docker compose up --build` (or `make build && make api`), verify liveness with `curl -sf http://localhost:8000/api/health`, then open `http://localhost:8000`. Use two browser windows: privacy officer (`privacy@citycare.demo`) and reviewer (`reviewer@citycare.demo`). Password `MedShield@2026`.
+
+> **Pre-flight tip:** Check `/api/system` (or Settings → Diagnostics) before starting live PDF/image demos to verify Tesseract OCR (`eng` + `hin`) and spaCy NER status.
 
 | Time | Do | Say |
 |---|---|---|
