@@ -1,5 +1,5 @@
 import clsx from "clsx";
-import { CheckCircle2, CircleAlert, Clock, Play, ShieldCheck, Sparkles, XCircle } from "../components/icons";
+import { Check, CheckCircle2, CircleAlert, Clock, Copy, Play, ShieldCheck, Sparkles, XCircle } from "../components/icons";
 import { useEffect, useMemo, useState } from "react";
 import { Highlighter, Legend, type Mark } from "../components/Highlighter";
 import { Alert, Badge, Button, Card, EntityChip, OutcomeBadge, PageHeader, ScoreBar, Tabs } from "../components/ui";
@@ -29,6 +29,18 @@ export default function Playground() {
   const [error, setError] = useState("");
   const [tab, setTab] = useState<"detected" | "protected">("detected");
   const [active, setActive] = useState<string | null>(null);
+  const [copied, setCopied] = useState(false);
+
+  const copyOutput = async () => {
+    if (!res?.output) return;
+    try {
+      await navigator.clipboard.writeText(res.output);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 1800);
+    } catch {
+      /* clipboard permission denied */
+    }
+  };
 
   useEffect(() => {
     api.get<Policy[]>("/api/policies").then(setPolicies).catch(() => undefined);
@@ -151,7 +163,19 @@ export default function Playground() {
                 { key: "detected", label: "Detected", count: res?.findings.length },
                 { key: "protected", label: "Protected output" },
               ]} />
-              {res && <div className="py-1.5"><OutcomeBadge outcome={res.verification.outcome} /></div>}
+              {res && (
+                <div className="flex items-center gap-2 py-1.5">
+                  <button
+                    type="button"
+                    onClick={copyOutput}
+                    className="inline-flex items-center gap-1 rounded-lg border border-line bg-surface px-2.5 py-1 text-xs font-medium text-fg2 transition hover:border-line-strong hover:bg-raised2 hover:text-fg"
+                  >
+                    {copied ? <Check className="h-3.5 w-3.5 text-emerald-500" /> : <Copy className="h-3.5 w-3.5" />}
+                    {copied ? "Copied" : "Copy output"}
+                  </button>
+                  <OutcomeBadge outcome={res.verification.outcome} />
+                </div>
+              )}
             </div>
             <div className="max-h-[400px] overflow-auto px-5 py-4">
               {res ? (
