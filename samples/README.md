@@ -16,7 +16,13 @@ Every person, number and address in these files is **fictional**. Aadhaar-format
 Regenerate with:
 
 ```bash
-python samples/generate.py
+make samples
+# or directly: python samples/generate.py
 ```
 
 `fonts/Kalam-Regular.ttf` (Indian Type Foundry) is used under the SIL Open Font License 1.1 to render the handwriting and Devanagari text.
+
+### Quick verification
+
+- Upload any sample in **Documents → Upload** or run **Add samples** on an empty workspace to watch automated triage, verification, and export binding end-to-end.
+- Paste text samples directly in **Live Analysis** (`/playground/text`) to inspect per-layer confidence scores across **Research**, **Public**, and **Internal** policies.
