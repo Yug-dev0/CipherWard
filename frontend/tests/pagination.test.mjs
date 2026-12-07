@@ -23,3 +23,12 @@ test('keeps a valid page when the list changes and handles an empty list', () =>
   assert.equal(empty.total, 0);
   assert.deepEqual(empty.items, []);
 });
+
+test('guards against negative page requests and non-positive page sizes', () => {
+  const negPage = paginate([1, 2, 3], -5, 2);
+  assert.equal(negPage.page, 0);
+  assert.deepEqual(negPage.items, [1, 2]);
+  const badSize = paginate([1, 2, 3], 1, 0);
+  assert.equal(badSize.pages, 3);
+  assert.deepEqual(badSize.items, [2]);
+});
