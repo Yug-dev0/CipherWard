@@ -26,11 +26,19 @@ export function Highlighter({ text, marks, onMarkClick, activeId, className }: {
       <mark
         key={`m${i}`}
         title={m.title ?? prettyType(m.type)}
+        role={onMarkClick ? "button" : undefined}
+        tabIndex={onMarkClick ? 0 : undefined}
         onClick={onMarkClick ? () => onMarkClick(m) : undefined}
+        onKeyDown={onMarkClick ? (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            onMarkClick(m);
+          }
+        } : undefined}
         className={clsx(
           "rounded-[3px] px-0.5 py-px text-inherit ring-1 ring-inset",
           c.mark,
-          onMarkClick && "cursor-pointer hover:brightness-125",
+          onMarkClick && "cursor-pointer hover:brightness-125 focus:outline-none focus:ring-2 focus:ring-brand-500",
           m.state === "pending" && "outline outline-2 outline-offset-1 outline-amber-400",
           m.state === "rejected" && "bg-transparent line-through decoration-slate-400 ring-white/10",
           m.state === "suggest" && "bg-transparent ring-dashed",
